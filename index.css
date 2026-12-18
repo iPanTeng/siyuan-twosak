@@ -7,7 +7,7 @@
     pointer-events: none;
 }
 
-/* 只调整包含 TwoSAK 设置内容的思源弹窗。 */
+/* 只调整包含 Two Toolbox 设置内容的思源弹窗。 */
 .b3-dialog__container:has(.twosak-settings) {
     --pt-bg: #f4f2ed;
     --pt-surface: #fffefa;
@@ -802,7 +802,7 @@ html[data-twosak-backlinks] {
   }
 }
 
-/* TwoSAK 集市简介 */
+/* Two Toolbox 集市简介 */
 .twosak-intro {
     --ts-paper: #f4f2ed;
     --ts-surface: #fffefa;

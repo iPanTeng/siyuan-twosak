@@ -1,7 +1,7 @@
 {
   "name": "siyuan-twosak",
   "author": "Pan Teng",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "minAppVersion": "3.9.0",
   "backends": [
     "darwin",
@@ -14,12 +14,12 @@
     "browser-desktop"
   ],
   "displayName": {
-    "default": "TwoSAK",
-    "zh-CN": "TwoSAK"
+    "default": "Two Toolbox",
+    "zh-CN": "Two Toolbox ｜2号工具箱"
   },
   "description": {
     "default": "Toggle sidebars, follow the outline of a long note and see which notes cite a passage.",
-    "zh-CN": "写作时收起侧栏，需要时一键唤回。读长文看大纲，查引用看反链。"
+    "zh-CN": "Two Toolbox ｜2号工具箱是一个各种实用小功能集合的插件，可以自由开关，什么功能适合自己就开启什么功能。"
   },
   "readme": {
     "default": "README.md",
@@ -29,13 +29,26 @@
   "icon": "icon.png",
   "keywords": [
     "工具箱",
+    "文档树",
+    "标题排版",
+    "自动缩进",
+    "笔记本配色",
     "侧栏",
+    "侧边栏",
+    "快捷键",
     "大纲",
     "反链",
+    "反向链接",
     "标题",
     "缩进",
+    "渐变标题",
+    "层级线",
+    "TwoSAK",
     "sidebar",
-    "backlinks"
+    "backlinks",
+    "outline",
+    "indentation",
+    "document tree"
   ],
   "preview": "preview.png"
 }
