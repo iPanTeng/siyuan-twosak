@@ -1,0 +1,41 @@
+{
+  "name": "siyuan-twosak",
+  "author": "Pan Teng",
+  "version": "0.1.13",
+  "minAppVersion": "3.9.0",
+  "backends": [
+    "darwin",
+    "windows",
+    "linux",
+    "docker"
+  ],
+  "frontends": [
+    "desktop",
+    "browser-desktop"
+  ],
+  "displayName": {
+    "default": "TwoSAK",
+    "zh-CN": "TwoSAK"
+  },
+  "description": {
+    "default": "Toggle sidebars, follow the outline of a long note and see which notes cite a passage.",
+    "zh-CN": "写作时收起侧栏，需要时一键唤回。读长文看大纲，查引用看反链。"
+  },
+  "readme": {
+    "default": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
+  "url": "https://github.com/iPanTeng/siyuan-twosak",
+  "icon": "icon.png",
+  "keywords": [
+    "工具箱",
+    "侧栏",
+    "大纲",
+    "反链",
+    "标题",
+    "缩进",
+    "sidebar",
+    "backlinks"
+  ],
+  "preview": "preview.png"
+}

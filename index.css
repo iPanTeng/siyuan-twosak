@@ -1,0 +1,918 @@
+/* 滑动时只裁剪侧栏所在的布局行，避免面板盖住停靠栏。 */
+.fn__flex:has(> [data-twosak-dock-slide]) {
+    overflow: clip;
+}
+:is(.layout__dockl, .layout__dockr)[data-twosak-dock-slide="out"].fn__none {
+    display: flex !important;
+    pointer-events: none;
+}
+
+/* 只调整包含 TwoSAK 设置内容的思源弹窗。 */
+.b3-dialog__container:has(.twosak-settings) {
+    --pt-bg: #f4f2ed;
+    --pt-surface: #fffefa;
+    --pt-text: #302f2b;
+    --pt-secondary: #686761;
+    --pt-green: #38614c;
+    --pt-link: #43755e;
+    --pt-line: #e1ded5;
+    --pt-divider: #eeece5;
+    --pt-toggle: #73a282;
+    --pt-off: #b5b6af;
+    --pt-key: #f8f7f3;
+    background: var(--pt-bg);
+}
+:root[data-theme-mode="dark"] .b3-dialog__container:has(.twosak-settings) {
+    --pt-bg: #202321;
+    --pt-surface: #292d2a;
+    --pt-text: #efeee9;
+    --pt-secondary: #bdbfb9;
+    --pt-green: #add8bb;
+    --pt-link: #9cd3ad;
+    --pt-line: #414840;
+    --pt-divider: #3a3e39;
+    --pt-toggle: #57936b;
+    --pt-off: #696e68;
+    --pt-key: #343934;
+}
+.b3-dialog__container:has(.twosak-settings) .b3-dialog__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    height: 72px;
+    padding: 0 48px 0 28px;
+    background: var(--pt-surface);
+    color: var(--pt-text);
+    border-bottom: 1px solid var(--pt-line);
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -.6px;
+    line-height: 1.4;
+}
+.b3-dialog__container:has(.twosak-settings) .b3-dialog__header::before {
+    content: "";
+    flex: none;
+    width: 39px;
+    height: 39px;
+    background: url("/plugins/siyuan-twosak/icon.png") center / contain no-repeat;
+}
+.b3-dialog__container:has(.twosak-settings) .b3-dialog__header::after {
+    content: "功能设置";
+    border-left: 1px solid var(--pt-line);
+    padding-left: 14px;
+    color: var(--pt-secondary);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: normal;
+    white-space: nowrap;
+}
+.b3-dialog__content:has(.twosak-settings) {
+    padding: 0;
+    background: var(--pt-bg);
+    overflow-y: auto;
+}
+.config-item.b3-label:has(.twosak-settings) {
+    display: block;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+}
+.config-item:has(.twosak-settings) > .fn__block > :is(.config-name, .fn__hr) {
+    display: none;
+}
+.twosak-settings {
+    container-type: inline-size;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0 clamp(12px, 3vw, 27px) 25px;
+    color: var(--pt-text);
+    text-align: left;
+    white-space: normal;
+    line-height: 1.5;
+}
+.twosak-group > summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 5px 0;
+    min-height: 52px;
+    box-sizing: border-box;
+    font-size: 16px;
+    font-weight: 650;
+    color: var(--pt-green);
+    user-select: none;
+    list-style: none;
+    cursor: pointer;
+}
+.twosak-group > summary::-webkit-details-marker { display: none; }
+/* 思源默认给 SVG 填色，设置页的线条图标只保留描边。 */
+.twosak-settings :is(summary, .twosak-example) :is(svg, path) {
+    fill: none !important;
+    stroke: currentColor;
+}
+.twosak-group > summary svg:last-child {
+    margin-left: auto;
+    opacity: .8;
+}
+.twosak-group:not([open]) > summary svg:last-child { transform: rotate(-90deg); }
+.twosak-list {
+    padding: 0 20px;
+    background: var(--pt-surface);
+    border: 1px solid var(--pt-line);
+    border-radius: 12px;
+}
+.twosak-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    align-items: center;
+    min-height: 72px;
+    box-sizing: border-box;
+    padding: 12px 0;
+}
+.twosak-row + .twosak-row { border-top: 1px solid var(--pt-divider); }
+.twosak-label { cursor: pointer; overflow-wrap: anywhere; }
+.twosak-name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 11px;
+    font-size: 16px;
+    font-weight: 550;
+    line-height: 23px;
+}
+.twosak-name kbd {
+    padding: 0 7px;
+    font: 500 12px/19px Menlo, monospace;
+    background: var(--pt-key);
+    color: var(--pt-secondary);
+    border: 1px solid var(--pt-line);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    white-space: nowrap;
+}
+.twosak-description {
+    display: block;
+    margin-top: 4px;
+    color: var(--pt-secondary);
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 20px;
+}
+.twosak-control {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+.twosak-example {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 500;
+    line-height: 20px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--pt-link);
+    white-space: nowrap;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 6px 0;
+}
+.twosak-example:hover { text-decoration: underline; }
+.twosak-control input.b3-switch {
+    appearance: none;
+    margin: 0;
+    padding: 3px;
+    width: 36px;
+    height: 21px;
+    border: none;
+    box-shadow: none;
+    border-radius: 14px;
+    box-sizing: border-box;
+    background: var(--pt-off);
+    cursor: pointer;
+}
+.twosak-control input.b3-switch:checked { background: var(--pt-toggle); }
+.twosak-control input.b3-switch::before { content: none; }
+.twosak-control input.b3-switch::after {
+    content: "";
+    display: block;
+    position: static;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: white;
+    margin: 0;
+    transform: none;
+    box-shadow: 0 1px 2px #22332226;
+}
+.twosak-control input.b3-switch:checked::after { transform: translateX(15px); }
+.twosak-control input.b3-switch:disabled { opacity: .55; cursor: wait; }
+.twosak-settings :is(summary, button, input):focus-visible {
+    outline: 2px solid var(--pt-green);
+    outline-offset: 2px;
+}
+.twosak-guide {
+    grid-column: 1 / -1;
+    min-width: 0;
+    container-type: inline-size;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--pt-secondary);
+}
+.twosak-guide[hidden] { display: none; }
+@container (max-width: 500px) {
+    .twosak-list { padding: 0 12px; }
+    .twosak-control { gap: 12px; }
+    .twosak-row { column-gap: 8px; }
+    .twosak-label { display: contents; }
+    .twosak-description { grid-column: 1 / -1; grid-row: 2; }
+    .twosak-control { grid-column: 2; grid-row: 1; }
+}
+@container (max-width: 320px) {
+    .twosak-example svg { display: none; }
+    .twosak-name { font-size: 14px; }
+}
+.twosak-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 12px 0;
+}
+.twosak-pair figure {
+    margin: 0;
+}
+.twosak-pair figure:only-child {
+    grid-column: 1 / -1;
+}
+.twosak-pair button {
+    display: block;
+    width: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: zoom-in;
+}
+.twosak-preview {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: white;
+}
+.twosak-preview::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+.twosak-preview button {
+    width: auto;
+    cursor: zoom-out;
+}
+.twosak-preview button img {
+    width: auto;
+    max-width: 92vw;
+    max-height: 86vh;
+}
+.twosak-pair img {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    background: white;
+    border: 1px solid var(--b3-border-color);
+    border-radius: 8px;
+}
+.twosak-pair figcaption {
+    margin-top: 6px;
+    text-align: center;
+}
+.twosak-pair strong {
+    margin-inline-end: 8px;
+    padding-inline-end: 8px;
+    border-inline-end: 1px solid var(--b3-border-color);
+    color: var(--b3-theme-on-background);
+}
+.twosak-tip {
+    padding-inline-start: 10px;
+    border-inline-start: 2px solid var(--b3-theme-primary);
+}
+@container (max-width: 530px) {
+    .twosak-pair {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+html[data-twosak-backlinks] {
+    /* 思源桌面端 · 紧凑反链浮窗
+       仅用于点击块右侧引用计数打开的反链浮窗。关闭本片段即可还原。 */
+    .block__popover.block__popover--backlinks {
+      --ref-card-width: 480px;          /* 默认宽度 */
+      --ref-card-header: flex;          /* flex 保留标题行，none 隐藏标题及其工具 */
+      --ref-card-font: 13px;
+
+      box-sizing: border-box;
+      width: min(var(--ref-card-width), calc(100vw - 32px));
+      height: auto;
+      min-height: min(82px, 30vh);
+      border-radius: 9px;
+      box-shadow: 0 4px 18px rgb(0 0 0 / 14%), 0 1px 4px rgb(0 0 0 / 6%);
+    }
+
+    /* 保留思源计算的可用高度和原生定位。内容短时不填满窗口。 */
+    .block__popover--backlinks > .block__content,
+    .block__popover--backlinks > .block__content > .block__backlinks,
+    .block__popover--backlinks .block__backlinks > .backlinkList {
+      flex: 0 1 auto;
+      min-height: 0;
+    }
+    .block__popover--backlinks > .block__content {
+      border-radius: inherit;
+    }
+    .block__popover--backlinks .block__backlinks > .backlinkList {
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding-block: 2px 5px;
+    }
+
+    /* 把原来独占一行的拖动区、固定、关闭放在标题右侧。 */
+    .block__popover.block__popover--backlinks > .block__icons--menu {
+      position: absolute;
+      top: 0;
+      right: 3px;
+      z-index: 10;
+      width: 78px;
+      height: 30px;
+      min-height: 0;
+      padding: 0;
+      background: transparent;
+    }
+    .block__popover--backlinks > .block__icons--menu > .resize__move {
+      height: 26px;
+    }
+    .block__popover--backlinks .block__backlinks > .backlinkList__header {
+      display: var(--ref-card-header);
+      box-sizing: border-box;
+      min-height: 30px;
+      padding: 2px 86px 2px 10px;
+      background: var(--b3-theme-surface);
+      font-size: 12px;
+      align-items: center;
+    }
+    .block__popover--backlinks .backlinkList__header > .block__logo {
+      min-width: max-content;
+      margin: 0 4px 0 0;
+      gap: 4px;
+    }
+    .block__popover--backlinks .backlinkList__header > .search__label {
+      max-width: 100%;
+    }
+    .block__popover--backlinks :is(.backlinkList__header, .block__icons--menu) > .block__icon {
+      padding: 4px;
+    }
+    .block__popover--backlinks :is(.backlinkList__header, .block__icons--menu) > .block__icon > svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* 来源文档和引用上下文。保留文档分组、计数、折叠和跳转。 */
+    .block__popover--backlinks .backlinkList__item > .b3-list-item {
+      --b3-ui-list-height: 25px;
+      margin: 1px 5px;
+      font-size: var(--ref-card-font);
+      font-weight: 600;
+    }
+    @container style(--ref-card-header: none) {
+      .block__popover--backlinks .backlinkList__item > .b3-list-item {
+        padding-right: 86px;
+      }
+    }
+    .block__popover--backlinks .backlinkList__item > .protyle {
+      min-height: 0;
+    }
+    /* 每条路径保留原生节点，收起路径文字、图标和分隔线。
+       有折叠开关时保留开关，避免隐藏展开入口。 */
+    .block__popover--backlinks .backlinkList__item .protyle-wysiwyg {
+      padding: 3px 14px 5px 29px !important;
+      font-size: var(--ref-card-font) !important;
+      line-height: 1.6;
+      color: var(--b3-theme-on-background);
+
+      & > .protyle-breadcrumb__bar {
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        min-height: 0 !important;
+        background: none !important;
+      }
+      & > .protyle-breadcrumb__bar > :is(span, svg) {
+        display: none !important;
+      }
+      & > .protyle-breadcrumb__bar:not(:has(.backlinkTypeFold)) {
+        position: relative;
+        height: 0 !important;
+        overflow: visible !important;
+      }
+      & > .protyle-breadcrumb__bar:not(:has(.backlinkTypeFold)):has(+ [data-node-id]:not([data-subtype="t"]))::after {
+        content: "";
+        position: absolute;
+        left: -12px;
+        top: 11px;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: currentColor;
+        color: var(--b3-theme-on-surface);
+        opacity: .55;
+        pointer-events: none;
+      }
+
+      /* 只去掉最外层引用和普通列表的额外缩进，保留任务框和嵌套层级。 */
+      & > :is(.bq, .li:not([data-subtype="t"])) {
+        border: none !important;
+        background: transparent !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+      }
+      & > :is(.bq, .li:not([data-subtype="t"]))::before,
+      & > .li:is([data-subtype="o"], [data-subtype="u"]) > .protyle-action {
+        display: none !important;
+      }
+      & > :is(.p, [data-type="NodeHeading"]),
+      & > :is(.bq, .li:not([data-subtype="t"])) > :is(.p, [data-type="NodeHeading"]) {
+        font-size: var(--ref-card-font) !important;
+        line-height: 1.6 !important;
+        font-weight: 400 !important;
+        color: var(--b3-theme-on-background) !important;
+        background: transparent !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 3px 0 !important;
+        min-height: 0 !important;
+        text-align: start;
+        & > [contenteditable] {
+          line-height: inherit !important;
+          font: inherit !important;
+          color: inherit !important;
+        }
+        & > [contenteditable] > span:is([data-type="text"], [data-type="strong"]) {
+          color: inherit !important;
+          font-weight: inherit !important;
+        }
+      }
+
+      /* 统一引用外观，不改链接地址和点击行为。 */
+      & span[data-type~="block-ref"] {
+        color: var(--b3-font-color13, var(--b3-theme-primary)) !important;
+        background-color: var(--b3-font-background13, transparent) !important;
+        border: none !important;
+        border-radius: 3px !important;
+        font-weight: 500 !important;
+      }
+    }
+
+    /* 思源在标题上下文的后续块前插入「…」，并给这些块加 fn__none。
+       仅展开反链浮窗中带此标记的正文，保留用户折叠的分组、列表及工具按钮。 */
+    .block__popover--backlinks .backlinkList__item .protyle-wysiwyg
+      > .protyle-breadcrumb__item:has(> svg > use[*|href="#iconMore"]):has(+ [data-node-id].fn__none) {
+      display: none !important;
+
+      & ~ [data-node-id].fn__none:not([data-backlink-type-folded]) {
+        display: block !important;
+      }
+      & ~ [data-node-id].fn__none:is(.list, .li, .sb):not([data-backlink-type-folded]) {
+        display: flex !important;
+      }
+    }
+}
+
+/* 思源 · 橙红色渐变标题
+   仅浅色模式。正文标题与大纲共用颜色，保留行内高亮、列表、文档名及原有缩进。 */
+:root[data-theme-mode="light"]:where([data-twosak-headings]) {
+  --work-h1: #F33000;
+  --work-h2: #F33000D9;
+  --work-h3: #F33000BF;
+  --work-h4: #F33000AB;
+  --work-h5: #F330008F;
+  --work-h6: #000000;
+}
+
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .protyle-wysiwyg [data-type="NodeHeading"][data-subtype="h1"] {
+  color: var(--work-h1);
+  font-size: 1.5625em;
+  border-bottom: 2px solid var(--work-h1);
+}
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .sy__outline [data-subtype="h1"] {
+  --h1-list-graphic: var(--work-h1);
+}
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .sy__outline [data-subtype="h1"] > .b3-list-item__text {
+  color: var(--work-h1);
+}
+
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .protyle-wysiwyg [data-type="NodeHeading"][data-subtype="h2"] {
+  color: var(--work-h2);
+  font-size: 1.4375em;
+}
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .sy__outline [data-subtype="h2"] {
+  --h2-list-graphic: var(--work-h2);
+}
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .sy__outline [data-subtype="h2"] > .b3-list-item__text {
+  color: var(--work-h2);
+}
+
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .protyle-wysiwyg [data-type="NodeHeading"][data-subtype="h3"] {
+  color: var(--work-h3);
+  font-size: 1.3125em;
+}
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .sy__outline [data-subtype="h3"] {
+  --h3-list-graphic: var(--work-h3);
+}
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .sy__outline [data-subtype="h3"] > .b3-list-item__text {
+  color: var(--work-h3);
+}
+
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .protyle-wysiwyg [data-type="NodeHeading"][data-subtype="h4"] {
+  color: var(--work-h4);
+  font-size: 1.1875em;
+}
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .sy__outline [data-subtype="h4"] {
+  --h4-list-graphic: var(--work-h4);
+}
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .sy__outline [data-subtype="h4"] > .b3-list-item__text {
+  color: var(--work-h4);
+}
+
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .protyle-wysiwyg [data-type="NodeHeading"][data-subtype="h5"] {
+  color: var(--work-h5);
+  font-size: 1.0625em;
+}
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .sy__outline [data-subtype="h5"] {
+  --h5-list-graphic: var(--work-h5);
+}
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .sy__outline [data-subtype="h5"] > .b3-list-item__text {
+  color: var(--work-h5);
+}
+
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .protyle-wysiwyg [data-type="NodeHeading"][data-subtype="h6"] {
+  color: var(--work-h6);
+  font-size: 1em;
+}
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .sy__outline [data-subtype="h6"] {
+  --h6-list-graphic: var(--work-h6);
+}
+:root[data-theme-mode="light"]:where([data-twosak-headings]) .sy__outline [data-subtype="h6"] > .b3-list-item__text {
+  color: var(--work-h6);
+}
+
+/* 思源 · 简洁风格大纲
+   只作用于原生大纲。关闭此功能即可恢复主题原有样式。 */
+.sy__outline:where([data-twosak-outline] *) {
+  --wo-size: 14px;
+  --wo-step: 14px;
+  --wo-line: 30px;
+  --wo-active: #cf5659;
+  --wo-active-bg: rgb(207 86 89 / 13%);
+  --wo-hover: rgb(20 20 20 / 5%);
+  --wo-text: rgb(0 0 0 / 88%);
+  --wo-child: rgb(0 0 0 / 72%);
+  --wo-deep: rgb(0 0 0 / 55%);
+  --wo-muted: rgb(0 0 0 / 43%);
+  --wo-rule: rgb(0 0 0 / 6%);
+}
+:root[data-theme-mode="dark"] .sy__outline:where([data-twosak-outline] *) {
+  --wo-active: #ff9296;
+  --wo-active-bg: rgb(255 135 141 / 15%);
+  --wo-hover: rgb(255 255 255 / 7%);
+  --wo-text: rgb(255 255 255 / 92%);
+  --wo-child: rgb(255 255 255 / 78%);
+  --wo-deep: rgb(255 255 255 / 65%);
+  --wo-muted: rgb(255 255 255 / 54%);
+  --wo-rule: rgb(255 255 255 / 9%);
+}
+
+/* 保留文档入口及原生工具栏。 */
+.sy__outline:where([data-twosak-outline] *) > .block__icons > .block__logo {
+  font-size: var(--wo-size);
+  color: var(--wo-muted);
+  font-weight: 400;
+}
+.sy__outline:where([data-twosak-outline] *) > .b3-list-item {
+  margin: 0 10px 3px 14px;
+  min-height: 26px;
+}
+.sy__outline:where([data-twosak-outline] *) > .b3-list-item > .b3-list-item__text {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--wo-deep) !important;
+}
+.sy__outline:where([data-twosak-outline] *) > .b3-list-item > .counter,
+.sy__outline:where([data-twosak-outline] *) [data-treetype="outline"] > .counter,
+.sy__outline:where([data-twosak-outline] *) [data-treetype="outline"] > .b3-list-item__graphic,
+.sy__outline:where([data-twosak-outline] *) [data-treetype="outline"] > .b3-list-item__toggle::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* 按大纲中的真实嵌套深度对齐。跨级标题也只缩进一层。 */
+.sy__outline:where([data-twosak-outline] *) ul.b3-list--background {
+  margin-inline: 10px 8px;
+  padding: 0 !important;
+  box-shadow: inset 2px 0 var(--wo-rule);
+  --wo-depth: 0;
+}
+.sy__outline:where([data-twosak-outline] *) ul.b3-list--background ul { --wo-depth: 1; padding-inline-start: 0 !important; }
+.sy__outline:where([data-twosak-outline] *) ul.b3-list--background ul ul { --wo-depth: 2; }
+.sy__outline:where([data-twosak-outline] *) ul.b3-list--background ul ul ul { --wo-depth: 3; }
+.sy__outline:where([data-twosak-outline] *) ul.b3-list--background ul ul ul ul { --wo-depth: 4; }
+.sy__outline:where([data-twosak-outline] *) ul.b3-list--background ul ul ul ul ul { --wo-depth: 5; }
+
+.sy__outline:where([data-twosak-outline] *) li.b3-list-item[data-treetype="outline"] {
+  --wo-ink: var(--wo-child);
+  --wo-weight: 400;
+  box-sizing: border-box;
+  margin: 0 0 4px !important;
+  padding: 0 5px 0 calc(4px + var(--wo-depth, 0) * var(--wo-step)) !important;
+  min-height: var(--wo-line);
+  line-height: var(--wo-line);
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--wo-ink) !important;
+  transition: background-color .12s ease;
+}
+.sy__outline:where([data-twosak-outline] *) li[data-treetype="outline"][data-subtype="h1"] {
+  --wo-ink: var(--wo-text);
+  --wo-weight: 600;
+}
+.sy__outline:where([data-twosak-outline] *) li.b3-list-item[data-treetype="outline"]:is([data-subtype="h3"], [data-subtype="h4"], [data-subtype="h5"], [data-subtype="h6"]) {
+  --wo-ink: var(--wo-deep);
+}
+.sy__outline:where([data-twosak-outline] *) li.b3-list-item[data-treetype="outline"] > .b3-list-item__text {
+  min-width: 0;
+  font-size: var(--wo-size) !important;
+  line-height: 22px !important;
+  font-weight: var(--wo-weight) !important;
+  color: var(--wo-ink) !important;
+  white-space: nowrap;
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.sy__outline:where([data-twosak-outline] *) li[data-treetype="outline"] > .b3-list-item__text span:not([data-type~="tag"]) {
+  color: inherit !important;
+  font-size: inherit !important;
+}
+/* 部分标题返回的文字带有正文的行内缩进，大纲只用目录层级定位。 */
+.sy__outline:where([data-twosak-outline] *) li[data-treetype="outline"] > .b3-list-item__text span[style*="margin-left"],
+.sy__outline:where([data-twosak-outline] *) li[data-treetype="outline"] > .b3-list-item__text span[style*="padding-left"] {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+.sy__outline:where([data-twosak-outline] *) li[data-treetype="outline"] > .b3-list-item__toggle {
+  padding: 0 !important;
+  margin: 0 1px 0 0 !important;
+  width: 16px;
+  height: 24px;
+  flex: 0 0 16px;
+  justify-content: center;
+  color: var(--wo-ink);
+  background: none !important;
+}
+.sy__outline:where([data-twosak-outline] *) li[data-treetype="outline"] .b3-list-item__arrow {
+  padding: 0 !important;
+  width: 8px;
+  height: 8px;
+  clip-path: polygon(13% 3%, 94% 50%, 13% 97%);
+  background: currentColor;
+}
+.sy__outline:where([data-twosak-outline] *) li[data-treetype="outline"] .b3-list-item__arrow use {
+  opacity: 0;
+}
+.sy__outline:where([data-twosak-outline] *) li.b3-list-item[data-treetype="outline"]:hover {
+  background: var(--wo-hover) !important;
+}
+.sy__outline:where([data-twosak-outline] *) li.b3-list-item[data-treetype="outline"].b3-list-item--focus {
+  --wo-ink: var(--wo-active);
+  background: var(--wo-active-bg) !important;
+  box-shadow: inset 3px 0 var(--wo-active) !important;
+}
+
+/* 文档树的五级样式。
+   仅影响思源文档树。按笔记本 ID 匹配，展开、折叠及重新排序后仍使用原色。 */
+.file-tree__items li.file-tree__row[data-tree-key^="notebook:"]:where(
+  html[data-twosak-notebooks] [aria-level="1"],
+  html[data-twosak-tree] [data-type="navigation-file"]
+) {
+  --branch: var(--twosak-book-color, #086bff);
+  --tint: color-mix(in srgb, var(--branch) 14%, white);
+  --ink: #101011;
+  --focus-tint: #e7ddf6;
+  --glyph: var(--branch);
+  --fill: var(--tint);
+  --file-tree-indent: 16px;
+
+  :root[data-theme-mode="dark"] & {
+    --ink: #f4f4f5;
+    --fill: color-mix(in srgb, var(--branch) 21%, #222329);
+    --glyph: color-mix(in srgb, var(--branch) 68%, white);
+    --focus-tint: color-mix(in srgb, #a477df 40%, #222329);
+  }
+
+  /* 背景不参与布局，保留原生行高、点击区域和拖放标记。 */
+  isolation: isolate;
+  &:not(.dragover):not(.dragover__current):not(.dragover__top):not(.dragover__bottom) {
+    background: transparent !important;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 1px 0 1px calc(var(--file-tree-depth) * 16px);
+    pointer-events: none;
+    z-index: -1;
+    border-radius: 6px;
+    background: transparent;
+  }
+  &[aria-level="1"]::before { border-radius: 9px; background: var(--fill); }
+  &:hover::before { background: color-mix(in srgb, var(--glyph) 9%, transparent); }
+  &[aria-level="1"]:hover::before { background: color-mix(in srgb, var(--glyph) 9%, var(--fill)); }
+  &:is(.b3-list-item--focus, [aria-selected="true"])::before { background: var(--focus-tint); }
+  &:focus-visible::before { outline: 1px solid var(--glyph); outline-offset: -1px; }
+
+  /* 每一级缩进处绘制一条细引导线，终点在本行箭头之前。 */
+  &[data-type="navigation-file"]::after {
+    content: "";
+    position: absolute;
+    left: 23.5px;
+    width: calc(var(--file-tree-depth) * 16px);
+    top: 0;
+    bottom: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 12%, transparent) 0 1px, transparent 1px 16px);
+  }
+  & > .b3-list-item__toggle > .b3-list-item__arrow {
+    color: color-mix(in srgb, var(--ink) 72%, transparent) !important;
+    width: 8px;
+    height: 8px;
+  }
+  & > .b3-list-item__text {
+    font-size: var(--label, 13px) !important;
+    font-weight: var(--weight, 400) !important;
+    color: var(--ink) !important;
+  }
+  &[aria-level="1"] { --label: 17px; --weight: 700; --size: 19px; --shape: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='black'%20fill-rule='evenodd'%20d='M5%202.5h11A3.5%203.5%200%200%201%2019.5%206v12.5A3%203%200%200%201%2016.5%2021.5H5A2.5%202.5%200%200%201%202.5%2019V5A2.5%202.5%200%200%201%205%202.5Zm10.75%203A2.25%202.25%200%201%200%2015.75%2010a2.25%202.25%200%200%200%200-4.5Z'/%3E%3C/svg%3E"); }
+  &[aria-level="2"] { --label: 15px; --weight: 600; --size: 16px; --shape: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='black'%20d='M3%205.5A2.5%202.5%200%200%201%205.5%203h3.7a2%202%200%200%201%201.4.6L12%205h6.5A2.5%202.5%200%200%201%2021%207.5v10A2.5%202.5%200%200%201%2018.5%2020h-13A2.5%202.5%200%200%201%203%2017.5Z'/%3E%3C/svg%3E"); }
+  &[aria-level="3"] { --label: 14px; --size: 16px; --shape: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M3%206a2.5%202.5%200%200%201%202.5-2.5h3.7a2%202%200%200%201%201.4.6L12%205.5h6.5A2.5%202.5%200%200%201%2021%208v9.5a2.5%202.5%200%200%201-2.5%202.5h-13A2.5%202.5%200%200%201%203%2017.5Z'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  &[aria-level="4"] { --label: 14px; --size: 14px; --shape: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Crect%20x='3'%20y='3'%20width='18'%20height='18'%20rx='1.5'%20fill='none'%20stroke='black'%20stroke-width='2'/%3E%3C/svg%3E"); }
+
+  /* 有子文档的节点使用分层蒙版。叶子保留纸张轮廓，用户自定义图标优先。 */
+  &:is([data-default-icon="notebook"], [data-default-icon="folder"]) > .b3-list-item__icon > svg {
+    flex-shrink: 0;
+    width: var(--size, 11px) !important;
+    height: var(--size, 3px) !important;
+    background: var(--glyph);
+    mask: var(--shape, none) center / contain no-repeat;
+    & > use { display: none; }
+  }
+  &[data-default-icon="folder"]:not([aria-level="2"], [aria-level="3"], [aria-level="4"]) > .b3-list-item__icon > svg {
+    border-radius: 999px;
+  }
+  &[data-default-icon="file"] > .b3-list-item__icon > svg {
+    width: 14px !important;
+    height: 14px !important;
+    color: var(--glyph) !important;
+  }
+}
+
+/* 层级缩进 · 思源桌面端
+   关闭此功能即可恢复原排版。只改变编辑器显示，保留原生列表和手动留白。
+   新增且无原始层级的块只做一层视觉缩进，不改变折叠关系。 */
+:where(html[data-twosak-indent]) .protyle-content > .protyle-wysiwyg:not(:where(.sy__backlink *, .block__popover *, .protyle-wysiwyg__embed *, .av *, .search__preview *)) {
+  --wl-indent-step: 24px;
+
+  & > [data-type="NodeHeading"] ~ :is(.p, .list, .bq),
+  & > .h1 ~ :is(.h2, .h3, .h4, .h5, .h6),
+  & > .h2 ~ :is(.h3, .h4, .h5, .h6),
+  & > .h3 ~ :is(.h4, .h5, .h6),
+  & > .h4 ~ :is(.h5, .h6),
+  & > .h5 ~ .h6 {
+    &:not([custom-wolai-id], [style*="margin-left"], [style*="margin-inline-start"], [style*="margin:"], [style*="padding-left"]) {
+      margin-left: var(--wl-native-indent, var(--wl-indent-step));
+    }
+  }
+}
+
+/* TwoSAK 集市简介 */
+.twosak-intro {
+    --ts-paper: #f4f2ed;
+    --ts-surface: #fffefa;
+    --ts-rule: #e2ded4;
+    --ts-ink: #302f2b;
+    --ts-muted: #68675f;
+    --ts-accent: #38664f;
+    container-type: inline-size;
+    color: var(--ts-ink);
+    background: var(--ts-paper);
+    border: 1px solid var(--ts-rule);
+    border-radius: 14px;
+    font-size: 15px;
+    line-height: 1.55;
+    overflow: hidden;
+}
+:root[data-theme-mode="dark"] .twosak-intro {
+    --ts-paper: #202421;
+    --ts-surface: #292e2b;
+    --ts-rule: #444c46;
+    --ts-ink: #f2efe7;
+    --ts-muted: #c2c7bf;
+    --ts-accent: #a3d4af;
+}
+.twosak-intro .ts-head {
+    display: flex;
+    align-items: center;
+    padding: 15px 4%;
+    background: var(--ts-surface);
+    border-bottom: 1px solid var(--ts-rule);
+    gap: 12px;
+    font-size: 22px;
+}
+.twosak-intro .ts-head img { width: 38px; height: 38px; margin: 0; }
+.twosak-intro .ts-head span {
+    border-left: 1px solid var(--ts-rule);
+    padding-left: 13px;
+    font-size: 15px;
+    color: var(--ts-muted);
+}
+.twosak-intro :is(.ts-lead,.ts-start) { margin: 16px 4%; font-size: 14px; }
+.twosak-intro details { margin: 0; padding: 0; border: 0; }
+.twosak-intro summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    list-style: none;
+    cursor: pointer;
+    background: transparent;
+    margin: 0;
+    padding: 0;
+}
+.twosak-intro summary::-webkit-details-marker { display: none; }
+.twosak-intro summary:focus-visible { outline: 2px solid var(--ts-accent); outline-offset: -2px; }
+.twosak-intro summary svg { flex: none; vertical-align: middle; width: 18px; height: 18px; }
+.twosak-intro summary svg, .twosak-intro summary svg path { fill: none !important; stroke: currentColor; }
+.twosak-intro .ts-group { margin: 0 3.5% 15px; }
+.twosak-intro :is(.ts-group,.ts-help) > summary {
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--ts-accent);
+    padding: 4px 6px;
+}
+.twosak-intro :is(.ts-group,.ts-help) > summary::after {
+    content: "";
+    margin-left: auto;
+    margin-right: 6px;
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(-45deg);
+}
+.twosak-intro :is(.ts-group,.ts-help)[open] > summary::after { transform: rotate(45deg); }
+.twosak-intro .ts-list {
+    border: 1px solid var(--ts-rule);
+    background: var(--ts-surface);
+    margin-top: 8px;
+    border-radius: 12px;
+    padding: 0 3%;
+}
+.twosak-intro .ts-item + .ts-item { border-top: 1px solid var(--ts-rule); }
+.twosak-intro .ts-item > summary { padding: 13px 0; justify-content: space-between; }
+.twosak-intro .ts-item strong { color: var(--ts-ink); font-weight: 600; font-size: 16px; }
+.twosak-intro .ts-copy { color: var(--ts-muted); font-size: 14px; }
+.twosak-intro .ts-item kbd {
+    color: var(--ts-muted);
+    background: var(--ts-paper);
+    border: 1px solid var(--ts-rule);
+    border-bottom-width: 2px;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 5px;
+    white-space: nowrap;
+    box-shadow: none;
+    font: 13px ui-monospace, monospace;
+}
+.twosak-intro .ts-see {
+    white-space: nowrap;
+    color: var(--ts-accent);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.twosak-intro .ts-item > summary:hover .ts-see { text-decoration: underline; }
+.twosak-intro .ts-item img { display: block; width: 100%; height: auto; margin: 2px 0 16px; border-radius: 9px; }
+.twosak-intro .ts-help { margin: 12px 4% 18px; font-size: 14px; color: var(--ts-muted); }
+.twosak-intro .ts-help > summary { font-size: 14px; padding-left: 0; }
+@container (max-width: 460px) {
+    .twosak-intro .ts-item > summary { align-items: flex-start; gap: 6px; flex-direction: column; }
+    .twosak-intro .ts-head { font-size: 20px; gap: 8px; }
+}
