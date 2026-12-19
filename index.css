@@ -698,46 +698,12 @@ html[data-twosak-backlinks] {
   box-shadow: inset 3px 0 var(--wo-active) !important;
 }
 
-/* 文档树的五级样式。
-   仅影响思源文档树。按笔记本 ID 匹配，展开、折叠及重新排序后仍使用原色。 */
-.file-tree__items li.file-tree__row[data-tree-key^="notebook:"]:where(
-  html[data-twosak-notebooks] [aria-level="1"],
-  html[data-twosak-tree] [data-type="navigation-file"]
+/* 只设置层级和默认图标。行背景、选中和拖放效果由思源主题控制。
+   Two Navigator 可为每行提供图标前景色，未设置时使用主题颜色。 */
+:where(html[data-twosak-tree]) .file-tree__items li.file-tree__row[data-tree-key^="notebook:"]:where(
+  [aria-level="1"], [data-type="navigation-file"]
 ) {
-  --branch: var(--twosak-book-color, #086bff);
-  --tint: color-mix(in srgb, var(--branch) 14%, white);
-  --ink: #101011;
-  --focus-tint: #e7ddf6;
-  --glyph: var(--branch);
-  --fill: var(--tint);
   --file-tree-indent: 16px;
-
-  :root[data-theme-mode="dark"] & {
-    --ink: #f4f4f5;
-    --fill: color-mix(in srgb, var(--branch) 21%, #222329);
-    --glyph: color-mix(in srgb, var(--branch) 68%, white);
-    --focus-tint: color-mix(in srgb, #a477df 40%, #222329);
-  }
-
-  /* 背景不参与布局，保留原生行高、点击区域和拖放标记。 */
-  isolation: isolate;
-  &:not(.dragover):not(.dragover__current):not(.dragover__top):not(.dragover__bottom) {
-    background: transparent !important;
-  }
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 1px 0 1px calc(var(--file-tree-depth) * 16px);
-    pointer-events: none;
-    z-index: -1;
-    border-radius: 6px;
-    background: transparent;
-  }
-  &[aria-level="1"]::before { border-radius: 9px; background: var(--fill); }
-  &:hover::before { background: color-mix(in srgb, var(--glyph) 9%, transparent); }
-  &[aria-level="1"]:hover::before { background: color-mix(in srgb, var(--glyph) 9%, var(--fill)); }
-  &:is(.b3-list-item--focus, [aria-selected="true"])::before { background: var(--focus-tint); }
-  &:focus-visible::before { outline: 1px solid var(--glyph); outline-offset: -1px; }
 
   /* 每一级缩进处绘制一条细引导线，终点在本行箭头之前。 */
   &[data-type="navigation-file"]::after {
@@ -748,39 +714,60 @@ html[data-twosak-backlinks] {
     top: 0;
     bottom: 0;
     pointer-events: none;
-    background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 12%, transparent) 0 1px, transparent 1px 16px);
+    background: repeating-linear-gradient(90deg, color-mix(in srgb, currentColor 12%, transparent) 0 1px, transparent 1px 16px);
   }
   & > .b3-list-item__toggle > .b3-list-item__arrow {
-    color: color-mix(in srgb, var(--ink) 72%, transparent) !important;
+    color: color-mix(in srgb, currentColor 72%, transparent) !important;
     width: 8px;
     height: 8px;
   }
   & > .b3-list-item__text {
     font-size: var(--label, 13px) !important;
     font-weight: var(--weight, 400) !important;
-    color: var(--ink) !important;
   }
   &[aria-level="1"] { --label: 17px; --weight: 700; --size: 19px; --shape: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='black'%20fill-rule='evenodd'%20d='M5%202.5h11A3.5%203.5%200%200%201%2019.5%206v12.5A3%203%200%200%201%2016.5%2021.5H5A2.5%202.5%200%200%201%202.5%2019V5A2.5%202.5%200%200%201%205%202.5Zm10.75%203A2.25%202.25%200%201%200%2015.75%2010a2.25%202.25%200%200%200%200-4.5Z'/%3E%3C/svg%3E"); }
   &[aria-level="2"] { --label: 15px; --weight: 600; --size: 16px; --shape: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='black'%20d='M3%205.5A2.5%202.5%200%200%201%205.5%203h3.7a2%202%200%200%201%201.4.6L12%205h6.5A2.5%202.5%200%200%201%2021%207.5v10A2.5%202.5%200%200%201%2018.5%2020h-13A2.5%202.5%200%200%201%203%2017.5Z'/%3E%3C/svg%3E"); }
   &[aria-level="3"] { --label: 14px; --size: 16px; --shape: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M3%206a2.5%202.5%200%200%201%202.5-2.5h3.7a2%202%200%200%201%201.4.6L12%205.5h6.5A2.5%202.5%200%200%201%2021%208v9.5a2.5%202.5%200%200%201-2.5%202.5h-13A2.5%202.5%200%200%201%203%2017.5Z'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E"); }
   &[aria-level="4"] { --label: 14px; --size: 14px; --shape: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Crect%20x='3'%20y='3'%20width='18'%20height='18'%20rx='1.5'%20fill='none'%20stroke='black'%20stroke-width='2'/%3E%3C/svg%3E"); }
 
-  /* 有子文档的节点使用分层蒙版。叶子保留纸张轮廓，用户自定义图标优先。 */
-  &:is([data-default-icon="notebook"], [data-default-icon="folder"]) > .b3-list-item__icon > svg {
-    flex-shrink: 0;
-    width: var(--size, 11px) !important;
-    height: var(--size, 3px) !important;
-    background: var(--glyph);
-    mask: var(--shape, none) center / contain no-repeat;
-    & > use { display: none; }
+  /* 思源只给默认图标标记 data-default-icon。自定义图标和锁图标不参与。 */
+  &:is([data-default-icon="notebook"], [data-default-icon="folder"]) > .b3-list-item__icon,
+  &[data-default-icon="file"] > .b3-list-item__icon:not(:has(> svg)) {
+    /* 全局默认表情可能是纯文字或图片。保留原节点及其点击区域。 */
+    &:not(:has(> svg)) {
+      /* 避免思源默认的 transition: all 让旧表情和新图标同时显示。 */
+      transition-property: color, background-color, box-shadow;
+      font-size: 0 !important;
+      & > img { display: none; }
+      &::before {
+        content: "";
+        position: static;
+        display: block;
+        pointer-events: none;
+      }
+    }
+    & > svg > use { display: none; }
+    & > svg, &:not(:has(> svg))::before {
+      flex-shrink: 0;
+      width: var(--size, 11px) !important;
+      height: var(--size, 3px) !important;
+      background: var(--two-nav-tree-icon-color, currentColor);
+      mask: var(--shape, none) center / contain no-repeat;
+      border-radius: var(--twosak-icon-radius, 0);
+    }
   }
-  &[data-default-icon="folder"]:not([aria-level="2"], [aria-level="3"], [aria-level="4"]) > .b3-list-item__icon > svg {
-    border-radius: 999px;
+  &[data-default-icon="folder"]:not([aria-level="2"], [aria-level="3"], [aria-level="4"]) {
+    --twosak-icon-radius: 999px;
   }
-  &[data-default-icon="file"] > .b3-list-item__icon > svg {
-    width: 14px !important;
-    height: 14px !important;
-    color: var(--glyph) !important;
+  /* 末级文档优先用思源原生纸张。全局默认是表情时使用与双栏导航相同的纸张蒙版。 */
+  &[data-default-icon="file"] {
+    --size: 14px;
+    --shape: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M6%202h8l5%205v14H5V2zM13%202v6h6M9%2012h6M9%2016h5'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linejoin='round'/%3E%3C/svg%3E");
+    & > .b3-list-item__icon > svg {
+      width: 14px !important;
+      height: 14px !important;
+      color: var(--two-nav-tree-icon-color, currentColor) !important;
+    }
   }
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "siyuan-twosak",
   "author": "Pan Teng",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "minAppVersion": "3.9.0",
   "backends": [
     "darwin",
@@ -32,7 +32,7 @@
     "文档树",
     "标题排版",
     "自动缩进",
-    "笔记本配色",
+    "五级目录图标",
     "侧栏",
     "侧边栏",
     "快捷键",

@@ -34,25 +34,27 @@ Two Toolbox is a SiYuan plugin for sidebar shortcuts, heading and paragraph inde
 
 ![Current section highlighted in the SiYuan outline](guides/compare-outline.png)
 
-**Group backlinks by source note.** Click the reference count beside a paragraph to see which notes cite it. The referenced text appears in red.
+**Group backlinks by source note.** Hover over the reference count beside a paragraph to see which notes cite it. The referenced text appears in red.
+
+SiYuan controls when the popup opens. If your settings require a modifier, hold Ctrl (⌘ on Mac) while hovering. If popups are disabled, use the backlinks panel.
 
 ![Backlinks grouped by source note with block references highlighted](guides/compare-backlinks.png)
 
-## Document tree and notebook colors
+## Document tree
 
 **Folder icons and indent guides.** Distinct icons mark five folder levels. Follow the vertical lines to find a folder’s parent.
 
 ![Five folder levels and vertical guides in the document tree](guides/compare-folder-tree.png)
 
-**Automatic notebook colors.** Each notebook keeps its assigned color when you rename or reorder it. Two Navigator uses the same palette.
+In **Two Navigator**, right-click a notebook or document and choose **Appearance → Background**. Default icons match their own background or the nearest parent with a background. Text color is separate.
 
-![Notebook icons and background colors in the SiYuan document tree](guides/compare-notebook-colors.png)
+Without a background color or Two Navigator, icons follow your theme. Custom icons stay unchanged.
 
 ## Settings
 
 Open the gear next to Two Toolbox in the downloaded plugins list. Only the two sidebar shortcuts are enabled by default.
 
-- Open each sidebar panel once before using its shortcut. Disable the corresponding shortcut if you need to type <code>{</code> or <code>}</code>.
+- Each shortcut remembers its last panel in this workspace, even after a restart. With no history, the left shortcut opens the document tree and the right opens backlinks. Disable the corresponding shortcut if you need to type <code>{</code> or <code>}</code>.
 - Each Tab adjustment moves the section by 24 pixels. It applies to loaded blocks in the same editor area. These display settings are stored locally.
 - Disable other editions of Two Toolbox and overlapping snippets to avoid shortcut or style conflicts.
 

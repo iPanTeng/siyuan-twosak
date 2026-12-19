@@ -2,8 +2,167 @@
 
 const { Plugin, Setting, showMessage, fetchSyncPost, toggleLeftDock, toggleRightDock } = require("siyuan");
 
-function listenForBracket(code, toggle) {
+function resolveDock(side, remembered, available) {
+    if (remembered && available.includes(remembered)) return remembered;
+    const fallback = side === "left" ? "file" : "backlink";
+    return available.includes(fallback) ? fallback : undefined;
+}
+
+// Only persist model types. Element IDs and order change across restarts.
+async function createDockMemory(plugin) {
+    const filename = "dock-history.json";
+    const types = {};
+    let writable = true;
+    let queue = Promise.resolve();
+    let warned = false;
+    const valid = value => typeof value === "string" && value.trim().length > 0 &&
+        !/["\\\x00-\x1f]/.test(value);
+    const pending = new Map();
+    async function read() {
+        // The host returns its cached value after a failed getFile. Drop just
+        // our cached copy before this serialized read, never the stored file.
+        if (plugin.data) delete plugin.data[filename];
+        const saved = await plugin.loadData(filename);
+        if (saved == null || saved === "") {
+            // SiYuan can also return the empty cache on a failed read. Never replace
+            // an existing file unless we have actually read and validated it.
+            const path = "/data/storage/petal";
+            const list = async dir => {
+                const result = await fetchSyncPost("/api/file/readDir", { path: dir });
+                if (result?.code !== 0 || !Array.isArray(result.data)) throw new Error("无法核对侧栏记录");
+                return result.data;
+            };
+            const exists = (await list(path)).some(item => item.name === plugin.name);
+            if (exists && (await list(path + "/" + plugin.name)).some(item => item.name === filename)) {
+                throw new Error("侧栏记录存在但未能读取");
+            }
+        } else {
+            if (typeof saved !== "object" || Array.isArray(saved) ||
+                Object.entries(saved).some(([key, value]) =>
+                    !["left", "right"].includes(key) || !valid(value))) {
+                throw new Error("侧栏记录格式无效");
+            }
+            return saved;
+        }
+        return {};
+    }
+    try {
+        Object.assign(types, await read());
+    } catch (error) {
+        writable = false;
+        console.error(filename, error);
+        showMessage("读取侧栏记录失败，本次只在当前窗口记住面板。", 5000, "error");
+    }
+    return {
+        get: side => types[side],
+        flush: () => queue,
+        remember(side, type) {
+            if (!["left", "right"].includes(side) || !valid(type) || types[side] === type) return;
+            types[side] = type;
+            if (!writable) return;
+            pending.set(side, { type });
+            // Different windows may show different panels. Only merge sides
+            // actually changed here. Keep failed changes for the next retry.
+            const save = async () => {
+                if (!pending.size) return;
+                const changes = new Map(pending);
+                let snapshot;
+                try {
+                    snapshot = { ...await read() };
+                } catch (error) {
+                    // No reliable disk baseline for the new side. Keep it
+                    // local instead of replaying it over a later peer save.
+                    for (const [key, change] of changes) {
+                        if (!("base" in change) && pending.get(key) === change) pending.delete(key);
+                    }
+                    throw error;
+                }
+                for (const [key, change] of changes) {
+                    // A peer may have saved a newer choice since a failed attempt.
+                    if ("base" in change && change.base !== snapshot[key]) {
+                        if (pending.get(key) === change) pending.delete(key);
+                        changes.delete(key);
+                        continue;
+                    }
+                    change.base = snapshot[key];
+                    snapshot[key] = change.type;
+                }
+                if (!changes.size) return;
+                const result = await plugin.saveData(filename, snapshot);
+                if (result?.code) throw new Error(result.msg || String(result.code));
+                for (const [key, value] of changes) {
+                    if (pending.get(key) === value) pending.delete(key);
+                }
+                warned = false;
+            };
+            queue = queue.then(() => {
+                const locks = globalThis.navigator?.locks;
+                return locks ? locks.request(plugin.name + ":" + filename, save) : save();
+            }).catch(error => {
+                console.error(filename, error);
+                if (!warned && plugin.active !== null) showMessage("侧栏记录保存失败，重启后可能无法恢复上次的面板。", 5000, "error");
+                warned = true;
+            });
+        },
+    };
+}
+
+function listenForBracket(code, toggle, memory) {
     const left = code === "BracketLeft";
+    const side = left ? "left" : "right";
+    const getDock = () => window.siyuan?.layout?.[side + "Dock"];
+    const buttons = () => Array.from(getDock()?.elements || [])
+        .flatMap(group => Array.from(group.querySelectorAll(".dock__item[data-type]")));
+    const active = el => el.classList.contains("dock__item--active");
+
+    function rememberActive(records = []) {
+        const dock = getDock();
+        if (!dock || dock.panelVisible === false) return;
+        const open = buttons().filter(active);
+        if (!open.length) return;
+        // In a split dock the last opened tab can be in either half.
+        const changed = records.filter(r => r.type === "attributes" && open.includes(r.target)
+            && !(r.oldValue || "").split(/\s+/).includes("dock__item--active")).pop();
+        const current = changed?.target ||
+            open.find(el => el.classList.contains("dock__item--activefocus")) ||
+            open.find(el => el.dataset.type === memory.get(side)) || open[0];
+        memory.remember(side, current.dataset.type);
+    }
+
+    const observer = new MutationObserver(rememberActive);
+    let observed;
+    function bind() {
+        const root = document.getElementById(left ? "dockLeft" : "dockRight");
+        if (!root || root === observed) return;
+        observer.disconnect();
+        observed = root;
+        observer.observe(root, { subtree: true, childList: true, attributes: true,
+            attributeFilter: ["class"], attributeOldValue: true });
+        rememberActive();
+    }
+    bind();
+    const ready = () => { bind(); rememberActive(); };
+    window.addEventListener("twosak-layout-ready", ready);
+
+    function switchPanel() {
+        bind();
+        const dock = getDock();
+        if (typeof dock?.hasActive !== "function" || typeof dock.toggleModel !== "function" || dock.hasActive()) {
+            rememberActive();
+            toggle();
+            return;
+        }
+        const available = buttons().filter(el => el.isConnected &&
+            el.getAttribute("aria-disabled") !== "true" && !el.classList.contains("fn__none"))
+            .map(el => el.dataset.type).filter(type => type && !/["\\\x00-\x1f]/.test(type));
+        const type = resolveDock(side, memory.get(side), available);
+        if (!type) {
+            showMessage(left ? "左侧没有可恢复的面板。" : "右侧没有可恢复的面板。", 3000);
+            return;
+        }
+        dock.toggleModel(type);
+        rememberActive();
+    }
     const selector = left ? ".layout__dockl" : ".layout__dockr";
     const margin = left ? "marginLeft" : "marginRight";
     let motion;
@@ -20,14 +179,14 @@ function listenForBracket(code, toggle) {
         const panel = document.querySelector(selector);
         if (!panel?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             stop();
-            toggle();
+            switchPanel();
             return;
         }
         // 先记住当前滑到的位置，再让思源按原来的方式切换和保存面板。
         const previous = motion?.panel === panel ? parseFloat(getComputedStyle(panel)[margin]) : null;
         stop();
-        const wasHidden = panel.classList.contains("fn__none");
-        toggle();
+        const wasHidden = panel.classList.contains("fn__none") || !panel.offsetWidth;
+        switchPanel();
         const hidden = panel.classList.contains("fn__none");
         if (hidden === wasHidden || !panel.isConnected) return;
 
@@ -60,7 +219,7 @@ function listenForBracket(code, toggle) {
             return;
         }
         if (event.target instanceof Element &&
-            event.target.closest("input, textarea, select, .b3-dialog, .config-keymap__record")) {
+            event.target.closest('input, textarea, select, dialog, [role="dialog"], .b3-dialog, .config-keymap__record')) {
             return;
         }
         event.preventDefault();
@@ -72,6 +231,8 @@ function listenForBracket(code, toggle) {
 
     window.addEventListener("keydown", onKeyDown, true);
     return () => {
+        observer.disconnect();
+        window.removeEventListener("twosak-layout-ready", ready);
         window.removeEventListener("keydown", onKeyDown, true);
         stop();
     };
@@ -86,135 +247,42 @@ function styleToggle(name) {
     };
 }
 
-// The same book keeps its hue when renamed, reordered or reopened.
-// No list position, other notebooks, stored settings or document data are needed.
-function notebookColor(id) {
-    let hash = 2166136261;
-    for (let i = 0; i < id.length; i++) {
-        hash = Math.imul(hash ^ id.charCodeAt(i), 16777619);
-    }
-    hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
-    hash = (hash ^ (hash >>> 13)) >>> 0;
-    const hue = (hash % 3600) / 10;
-    // Reduce lightness in the yellow/green range for use as an icon on white.
-    const light = hue < 30 ? 44 : hue < 70 ? 36 : hue < 190 ? 33 : hue < 265 ? 49 : 43;
-    return `hsl(${hue} 76% ${light}%)`;
-}
-
-// The native tree recycles rows. A book rule covers the root and its exact
-// descendant prefix so scrolling never needs a DOM walk or a per-row listener.
-function watchNotebookColors(bus) {
-    const sheet = document.createElement("style");
-    const nonce = document.querySelector("style[nonce], script[nonce]")?.nonce;
-    if (nonce) sheet.nonce = nonce;
-    sheet.id = "twosak-notebook-colors-style";
-    let stopped = false, timer, revision = 0;
-    function paint(books) {
-        if (!Array.isArray(books)) return;
-        const ids = new Set();
-        for (const book of books) {
-            if (!book?.closed && typeof book?.id === "string" && /^\d{14}-[a-z0-9]{7}$/.test(book.id)) {
-                ids.add(book.id);
-            }
-        }
-        const css = [...ids].sort().map(id =>
-            `.file-tree__items li.file-tree__row:is([data-tree-key="notebook:${id}"],[data-tree-key^="notebook:${id}/"]){--twosak-book-color:${notebookColor(id)}}`
-        ).join("\n");
-        if (sheet.textContent !== css) sheet.textContent = css;
-    }
-    // SiYuan sends open/close notifications before it refreshes its cache.
-    function schedule() {
-        if (stopped) return;
-        const ticket = ++revision;
-        clearTimeout(timer);
-        timer = setTimeout(async () => {
-            if (stopped || ticket !== revision) return;
-            try {
-                const result = await fetchSyncPost("/api/notebook/lsNotebooks", {}, undefined, false);
-                if (!stopped && ticket === revision && result?.code === 0) paint(result.data?.notebooks);
-            } catch {
-                // Keep the last known colors until the next notebook notification.
-            }
-        }, 180);
-    }
-    const changes = new Set(["createnotebook", "mount", "closeBox", "removeBox",
-        "reloadNotebookInfo", "reloadFiletree", "syncMergeResult"]);
-    function ws(event) {
-        if (changes.has(event.detail?.cmd)) schedule();
-    }
-    const listeners = [["ws-main", ws], ["opened-notebook", schedule],
-        ["closed-notebook", schedule], ["sync-end", schedule]];
-    function stop() {
-        stopped = true;
-        clearTimeout(timer);
-        sheet.remove();
-        for (const [key, listener] of listeners) bus.off(key, listener);
-    }
-    try {
-        paint(window.siyuan?.notebooks);
-        document.head.append(sheet);
-        for (const [key, listener] of listeners) bus.on(key, listener);
-        schedule();
-        return stop;
-    } catch (error) {
-        stop();
-        throw error;
-    }
-}
-
-// Two independent switches share a single sheet per plugin instance.
-function treeToggle(name) {
-    return plugin => {
-        if (!plugin.treeColors) plugin.treeColors = { users: 0, stop: watchNotebookColors(plugin.eventBus) };
-        const shared = plugin.treeColors;
-        const disable = styleToggle(name)();
-        shared.users++;
-        return () => {
-            disable();
-            if (--shared.users === 0) {
-                plugin.treeColors = null;
-                shared.stop();
-            }
-        };
-    };
-}
-
 // 每项功能使用稳定的 id 保存开关。启用时注册行为，返回关闭时的清理函数。
 const features = [
     {
         id: "left-dock",
         title: "左侧栏快捷键",
         shortcut: "Shift + [",
-        description: "收起左侧栏，再按一次恢复。",
+        description: "收起左侧栏，再按一次回到上次打开的面板。",
         guide: {
             title: "左侧文档树如何收起",
             examples: [{ image: "compare-left-dock", caption: "收起左侧文档树，正文变宽" }],
-            tip: "先点左侧的文档树图标打开面板，再按快捷键。编辑正文时，若要输入 <kbd>{</kbd>，请暂时关闭这一项。",
+            tip: "没有记录时打开文档树。即使点掉最后一个面板，重启后也能找回。编辑正文时，若要输入 <kbd>{</kbd>，请暂时关闭这一项。",
         },
         defaultEnabled: true,
-        enable: () => listenForBracket("BracketLeft", toggleLeftDock),
+        enable: plugin => listenForBracket("BracketLeft", toggleLeftDock, plugin.dockMemory),
     },
     {
         id: "right-dock",
         title: "右侧栏快捷键",
         shortcut: "Shift + ]",
-        description: "收起右侧栏，再按一次恢复。",
+        description: "收起右侧栏，再按一次回到上次打开的面板。",
         guide: {
             title: "右侧反链面板如何收起",
             examples: [{ image: "compare-right-dock", caption: "收起右侧反链面板，正文变宽" }],
-            tip: "先点右侧的反向链接图标打开面板，再按快捷键。编辑正文时，若要输入 <kbd>}</kbd>，请暂时关闭这一项。",
+            tip: "没有记录时打开反向链接。即使点掉最后一个面板，重启后也能找回。编辑正文时，若要输入 <kbd>}</kbd>，请暂时关闭这一项。",
         },
         defaultEnabled: true,
-        enable: () => listenForBracket("BracketRight", toggleRightDock),
+        enable: plugin => listenForBracket("BracketRight", toggleRightDock, plugin.dockMemory),
     },
     {
         id: "wolai-backlinks",
         title: "简洁反链整理",
-        description: "点段落旁的引用次数，看看哪篇笔记引用了这段话。",
+        description: "把鼠标停在引用次数上，看看哪些笔记引用了这段话。",
         guide: {
             title: "整理前后能看到哪些内容",
             examples: [{ image: "compare-backlinks", caption: "隐藏路径，按来源分组并用红字标出引用" }],
-            tip: "点文档旁的箭头可折叠分组。建议先关闭其他调整反链浮窗的样式。",
+            tip: "浮窗跟随思源的「浮窗触发方式」。选了组合键时，按住 Ctrl（Mac 用 ⌘）再悬停。选了不触发时，改用右侧反向链接面板。点箭头可折叠分组。",
         },
         defaultEnabled: false,
         enable: styleToggle("backlinks"),
@@ -268,28 +336,16 @@ const features = [
         enable: styleToggle("outline"),
     },
     {
-        id: "notebook-colors",
-        title: "一级目录配色",
-        description: "自动给笔记本配色，改名或换顺序后颜色不变。",
-        guide: {
-            title: "按颜色辨认笔记本",
-            examples: [{ image: "compare-notebook-colors", caption: "开启后自动给笔记本配色" }],
-            tip: "每个笔记本自动分配颜色。配色与 Two Navigator 一致，实际颜色可能与图例不同。可与下级目录样式分别开关。",
-        },
-        defaultEnabled: false,
-        enable: treeToggle("notebooks"),
-    },
-    {
         id: "folder-tree",
-        title: "五级目录样式",
-        description: "文件夹图标随层级变化，顺着竖线就能找到上一级。",
+        title: "五级目录图标",
+        description: "看图标分层级，顺着竖线找上级。在 Two Navigator 里设置背景色，图标会跟着变色。",
         guide: {
             title: "区分父文档和末级文档",
             examples: [{ image: "compare-folder-tree", caption: "文档使用默认图标，图标随层级变化，竖线标出归属" }],
-            tip: "最上层笔记本由「一级目录配色」控制。这里调整下级文档的外观，保留自定义图标和原有的展开、打开方式。",
+            tip: "在 Two Navigator 里右键笔记本或文档，选「外观设置 → 背景」。默认图标跟随自己的背景，没设就跟随最近设过背景的上级。文字和自定义图标不变。",
         },
         defaultEnabled: false,
-        enable: treeToggle("tree"),
+        enable: styleToggle("tree"),
     },
 ];
 
@@ -312,7 +368,7 @@ const settingGroups = [
     {
         title: "文档树",
         icon: "M2 7V5q0-1 2-1h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2zM2 10h20",
-        ids: ["notebook-colors", "folder-tree"],
+        ids: ["folder-tree"],
     },
 ];
 
@@ -400,7 +456,8 @@ module.exports = class SiYuanToolbox extends Plugin {
     async onload() {
         this.active = new Map();
         this.setting = new Setting({ width: "min(760px, 94vw)", height: "min(90vh, 968px)" });
-        const controls = new Map();
+        this.dockHistory = createDockMemory(this);
+        const controls = this.controls = new Map();
         const pending = features.map(feature => {
             const input = document.createElement("input");
             input.id = "twosak-" + feature.id;
@@ -420,11 +477,39 @@ module.exports = class SiYuanToolbox extends Plugin {
         await Promise.all(pending);
     }
 
+    onLayoutReady() {
+        window.dispatchEvent(new Event("twosak-layout-ready"));
+    }
+
+    // SiYuan otherwise reloads the entire plugin on a peer's save. A reload
+    // would publish this window's open panels back to the other window.
+    async onDataChanged() {
+        if (!this.active) return;
+        const refresh = this.refresh = {};
+        await Promise.all(Array.from(this.controls.values(), async control => {
+            const { feature, input, revision } = control;
+            if (input.disabled) return;
+            try {
+                const saved = await this.loadData(feature.id + ".json");
+                if (!this.active || refresh !== this.refresh || input.disabled || revision !== control.revision) return;
+                const enabled = saved === "" || saved == null ? feature.defaultEnabled : saved.enabled;
+                if (typeof enabled !== "boolean") throw new Error("开关配置格式无效");
+                this.setEnabled(feature, enabled);
+                input.checked = enabled;
+            } catch (error) {
+                console.error(feature.id, error);
+            }
+        }));
+    }
+
     async setupFeature(feature, input) {
         const file = feature.id + ".json";
 
         try {
             const saved = await this.loadData(file);
+            if (feature.id === "left-dock" || feature.id === "right-dock") {
+                this.dockMemory = await this.dockHistory;
+            }
             if (!this.active) return;
             const enabled = saved === "" || saved == null ? feature.defaultEnabled : saved.enabled;
             if (typeof enabled !== "boolean") throw new Error("开关配置格式无效");
@@ -439,11 +524,13 @@ module.exports = class SiYuanToolbox extends Plugin {
 
         input.addEventListener("change", async () => {
             if (!this.active) return;
+            this.controls.get(feature.id).revision = {};
             const previous = this.active.has(feature.id);
             input.disabled = true;
             try {
                 this.setEnabled(feature, input.checked);
-                await this.saveData(file, { enabled: input.checked });
+                const result = await this.saveData(file, { enabled: input.checked });
+                if (result?.code) throw new Error(result.msg || String(result.code));
             } catch (error) {
                 console.error(feature.id, error);
                 if (!this.active) return;
@@ -470,6 +557,7 @@ module.exports = class SiYuanToolbox extends Plugin {
         this.setting.close();
         for (const disable of this.active.values()) disable();
         this.active = null;
+        return this.dockMemory?.flush();
     }
 };
 
