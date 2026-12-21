@@ -58,6 +58,14 @@ Open the gear next to Two Toolbox in the downloaded plugins list. Only the two s
 - Each Tab adjustment moves the section by 24 pixels. It applies to loaded blocks in the same editor area. These display settings are stored locally.
 - Disable other editions of Two Toolbox and overlapping snippets to avoid shortcut or style conflicts.
 
+## Upgrading
+
+All eight switches keep their existing settings. Each sidebar remembers its own manually selected panel. Without a saved choice, the left side opens the document tree and the right opens backlinks. The old combined panel file and browser offsets stay untouched. You may need to select panels and adjust headings once more.
+
+Heading offsets are stored per heading in the current local SiYuan workspace and survive a port change. Disabling the feature hides the effect. Simultaneous changes to one setting use the last valid value saved by SiYuan.
+
+Panel choices and switches use plugin files and follow SiYuan sync rules. Heading offsets stay in the local workspace. Wait for confirmation before pressing Tab again if a write is pending.
+
 ## Installation
 
 Requires SiYuan 3.9.0 or later on desktop or in a desktop browser. The plugin interface is in Simplified Chinese.
