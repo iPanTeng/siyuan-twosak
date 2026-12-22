@@ -1,77 +1,68 @@
-# Two Toolbox ｜2号工具箱
+## Two Toolbox
 
 [简体中文](README.zh-CN.md)
 
-Two Toolbox is a SiYuan plugin for sidebar shortcuts, heading and paragraph indentation, outline highlighting, backlinks and document tree customization. Turn each feature on or off independently.
+Turn any of the eight tools on or off. Go to **Settings → Marketplace → Downloaded** and click the gear next to Two Toolbox.
 
-## Sidebar shortcuts
+### Sidebar shortcuts
 
-**Toggle the left sidebar** with <kbd>Shift + [</kbd> to hide the document tree and give the editor more room. Press the shortcut again to bring it back.
+**Left sidebar** — Press `Shift + [` to hide it. Press again to bring back the last panel you used.
 
-![SiYuan editor width with the document tree open and closed](guides/compare-left-dock.png)
+![Hiding the document tree gives the editor more room](guides/compare-left-dock.png)
 
-**Toggle the right sidebar** with <kbd>Shift + ]</kbd> to hide or show the outline or backlinks panel.
+**Right sidebar** — Press `Shift + ]` to hide or show it.
 
-![Backlinks panel before and after hiding the right sidebar](guides/compare-right-dock.png)
+![The right sidebar with the backlinks panel open and closed](guides/compare-right-dock.png)
 
-## Heading and paragraph indentation
+Both shortcuts are on by default. To type `{` or `}`, turn off the corresponding shortcut.
 
-**Indent a section with Tab.** Place the cursor in a heading and press <kbd>Tab</kbd> to shift the section to the right. Press <kbd>Shift + Tab</kbd> to move it back.
+### Headings and layout
 
-![The first section moves right while the next section stays in place](guides/compare-heading-tab.png)
+**Orange and red headings** — Font size and color distinguish heading levels 1–5 in light mode.
 
-**Automatic indentation.** Subheadings and paragraphs line up under their parent headings. The original heading levels and text stay intact.
+![Heading sizes and colors from level 1 to level 5](guides/compare-blue-topaz-headings.png)
 
-![Subheadings and body text indented by heading level](guides/compare-indent.png)
+**Automatic indentation** — Subheadings and paragraphs line up under their parent headings.
 
-**Color headings by level.** Headings from H1 to H5 get progressively smaller and lighter in a red-orange palette. This feature works in light mode only.
+![Subheadings and paragraphs before and after automatic indentation](guides/compare-indent.png)
 
-![Heading sizes and colors from H1 to H5 in light mode](guides/compare-blue-topaz-headings.png)
+**Indent a section** — Place the cursor in a heading. Press `Tab` to move the whole section right or `Shift + Tab` to move it left.
 
-## Outline highlighting and grouped backlinks
+![Tab indents Day 1 and leaves Day 2 in place](guides/compare-heading-tab.png)
 
-**Highlight the current section.** The outline hides numbering and counts and highlights the current heading in pale red.
+### Outline and backlinks
 
-![Current section highlighted in the SiYuan outline](guides/compare-outline.png)
+**Simplified outline** — Hide numbering and counts, and highlight the section you’re reading.
 
-**Group backlinks by source note.** Hover over the reference count beside a paragraph to see which notes cite it. The referenced text appears in red.
+![The current section highlighted in the outline](guides/compare-outline.png)
 
-SiYuan controls when the popup opens. If your settings require a modifier, hold Ctrl (⌘ on Mac) while hovering. If popups are disabled, use the backlinks panel.
+**Grouped backlinks** — See references grouped by source note, with each reference marked in red.
 
-![Backlinks grouped by source note with block references highlighted](guides/compare-backlinks.png)
+![Backlinks before and after grouping by source note](guides/compare-backlinks.png)
 
-## Document tree
+### Document tree
 
-**Folder icons and indent guides.** Distinct icons mark five folder levels. Follow the vertical lines to find a folder’s parent.
+**Five-level folder icons** — Icons show each folder’s depth. Follow the vertical lines to find its parent.
 
-![Five folder levels and vertical guides in the document tree](guides/compare-folder-tree.png)
+![Five levels of folder icons and vertical guides in the document tree](guides/compare-folder-tree.png)
 
-In **Two Navigator**, right-click a notebook or document and choose **Appearance → Background**. Default icons match their own background or the nearest parent with a background. Text color is separate.
+If you use Two Navigator, the default icons follow the background colors you set for folders.
 
-Without a background color or Two Navigator, icons follow your theme. Custom icons stay unchanged.
-
-## Settings
-
-Open the gear next to Two Toolbox in the downloaded plugins list. Only the two sidebar shortcuts are enabled by default.
-
-- Each shortcut remembers its last panel in this workspace, even after a restart. With no history, the left shortcut opens the document tree and the right opens backlinks. Disable the corresponding shortcut if you need to type <code>{</code> or <code>}</code>.
-- Each Tab adjustment moves the section by 24 pixels. It applies to loaded blocks in the same editor area. These display settings are stored locally.
-- Disable other editions of Two Toolbox and overlapping snippets to avoid shortcut or style conflicts.
-
-## Upgrading
-
-All eight switches keep their existing settings. Each sidebar remembers its own manually selected panel. Without a saved choice, the left side opens the document tree and the right opens backlinks. The old combined panel file and browser offsets stay untouched. You may need to select panels and adjust headings once more.
-
-Heading offsets are stored per heading in the current local SiYuan workspace and survive a port change. Disabling the feature hides the effect. Simultaneous changes to one setting use the last valid value saved by SiYuan.
-
-Panel choices and switches use plugin files and follow SiYuan sync rules. Heading offsets stay in the local workspace. Wait for confirmation before pressing Tab again if a write is pending.
-
-## Installation
+---
 
 Requires SiYuan 3.9.0 or later on desktop or in a desktop browser. The plugin interface is in Simplified Chinese.
 
-Install from the SiYuan community marketplace. For manual installation, extract the contents of `package.zip` directly into `data/plugins/siyuan-twosak/` inside your workspace. Restart SiYuan and enable Two Toolbox in the downloaded plugins list.
+### Upgrading to 0.1.22
 
-## License
+**All eight switches keep their settings.** Toolbox keeps your old data but doesn’t import manual heading indents or sidebar panel choices. After updating, use `Tab` or `Shift + Tab` to restore your indents and select your preferred panel in each sidebar once.
+
+SiYuan handles sync when plugin data is included in your sync settings. Sidebar panel choices stay on this device.
+
+### License
 
 Individuals and companies may use this plugin at work for free. Modification and free redistribution are permitted with the original copyright notice intact. Selling the plugin or a modified version, integrating it into a paid product or otherwise monetizing the plugin itself requires prior authorization. See [LICENSE](LICENSE) for the full terms.
+
+### Release history
+
+- [v0.1.22](https://github.com/iPanTeng/siyuan-twosak/releases/tag/v0.1.22) — Switches respond more smoothly. Heading indents are saved in your workspace, and each sidebar remembers the panel you last selected on this device.
+- [v0.1.20](https://github.com/iPanTeng/siyuan-twosak/releases/tag/v0.1.20) · 2026-12-21 — Fixed an occasional timeout when loading settings on first use. Heading indentation is now preserved when you change ports.

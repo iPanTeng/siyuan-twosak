@@ -1,7 +1,7 @@
 {
   "name": "siyuan-twosak",
   "author": "Pan Teng",
-  "version": "0.1.20",
+  "version": "0.1.22",
   "minAppVersion": "3.9.0",
   "backends": [
     "darwin",
@@ -50,5 +50,11 @@
     "indentation",
     "document tree"
   ],
-  "preview": "preview.png"
+  "preview": "preview.png",
+  "kernels": [
+    "darwin",
+    "windows",
+    "linux",
+    "docker"
+  ]
 }

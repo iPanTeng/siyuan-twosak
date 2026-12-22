@@ -210,7 +210,11 @@
     box-shadow: 0 1px 2px #22332226;
 }
 .twosak-control input.b3-switch:checked::after { transform: translateX(15px); }
-.twosak-control input.b3-switch:disabled { opacity: .55; cursor: wait; }
+.twosak-control input.b3-switch:disabled { opacity: .55; cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+    .twosak-control input.b3-switch { transition: background-color 140ms ease; }
+    .twosak-control input.b3-switch::after { transition: transform 140ms ease; }
+}
 .twosak-settings :is(summary, button, input):focus-visible {
     outline: 2px solid var(--pt-green);
     outline-offset: 2px;
