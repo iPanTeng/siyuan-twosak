@@ -52,7 +52,13 @@ If you use Two Navigator, the default icons follow the background colors you set
 
 Requires SiYuan 3.9.0 or later on desktop or in a desktop browser. The plugin interface is in Simplified Chinese.
 
-### Upgrading to 0.1.22
+### Upgrading to 0.1.23
+
+- Reduced bursts of error messages when Toolbox reads settings after your computer wakes from sleep.
+- Improved how Toolbox saves switch settings while SiYuan reconnects.
+- Toolbox now remembers your preferred panel in each sidebar more reliably.
+
+### Upgrading from a version earlier than 0.1.22
 
 **All eight switches keep their settings.** Toolbox keeps your old data but doesn’t import manual heading indents or sidebar panel choices. After updating, use `Tab` or `Shift + Tab` to restore your indents and select your preferred panel in each sidebar once.
 
@@ -64,5 +70,6 @@ Individuals and companies may use this plugin at work for free. Modification and
 
 ### Release history
 
+- [v0.1.23](https://github.com/iPanTeng/siyuan-twosak/releases/tag/v0.1.23) — Toolbox now reads and saves settings more reliably after your computer wakes from sleep, with fewer error messages. It also saves switch settings and sidebar preferences more reliably.
 - [v0.1.22](https://github.com/iPanTeng/siyuan-twosak/releases/tag/v0.1.22) — Switches respond more smoothly. Heading indents are saved in your workspace, and each sidebar remembers the panel you last selected on this device.
 - [v0.1.20](https://github.com/iPanTeng/siyuan-twosak/releases/tag/v0.1.20) · 2026-12-21 — Fixed an occasional timeout when loading settings on first use. Heading indentation is now preserved when you change ports.

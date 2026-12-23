@@ -1,7 +1,7 @@
 {
   "name": "siyuan-twosak",
   "author": "Pan Teng",
-  "version": "0.1.22",
+  "version": "0.1.23",
   "minAppVersion": "3.9.0",
   "backends": [
     "darwin",

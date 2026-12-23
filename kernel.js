@@ -235,5 +235,5 @@ function start(host,version){
 }
 
 if(siyuan.plugin.name!=="siyuan-twosak")throw Error('插件身份不符')
-start(siyuan,"0.1.22")
+start(siyuan,"0.1.23")
 })()
